@@ -1,0 +1,47 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    def bom = platform('org.springframework.boot:spring-boot-dependencies:4.1.1')
+    compileOnly bom
+    annotationProcessor bom
+    compileOnly 'org.springframework.kafka:spring-kafka'
+    compileOnly 'tools.jackson.core:jackson-databind'
+    compileOnly 'org.springframework.data:spring-data-redis'
+    compileOnly 'org.springframework.security:spring-security-core'
+    compileOnly 'org.springframework.security:spring-security-web'      // <-- thêm
+    compileOnly 'org.springframework.security:spring-security-config'   // <-- thêm
+    compileOnly 'org.springframework:spring-web'
+    compileOnly 'org.springframework:spring-context'
+    compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
+    compileOnly 'org.springframework.data:spring-data-commons'
+    compileOnly 'jakarta.servlet:jakarta.servlet-api'   // <-- thêm dòng này
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    compileOnly project(':web')   // SecurityExceptionAdvice dùng ErrorResponses; chỉ bật khi service có module web
+    api project(':common')
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+}

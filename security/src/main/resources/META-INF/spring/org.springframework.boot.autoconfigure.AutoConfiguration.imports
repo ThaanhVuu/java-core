@@ -1,0 +1,3 @@
+core.security.SecurityAutoConfiguration
+core.security.permission.PermissionCatalogAutoConfiguration
+core.security.permission.PermissionSyncProducer

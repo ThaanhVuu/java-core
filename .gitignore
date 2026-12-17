@@ -1,0 +1,14 @@
+# Build output và cache của Gradle
+**/build/
+**/.gradle/
+
+# IDE
+**/.idea/
+**/.vscode/
+*.iml
+**/backups
+# Dữ liệu lớn tải về
+geolite/*.mmdb
+# Bí mật cục bộ cho docker compose
+.env
+**/.dart_tool
