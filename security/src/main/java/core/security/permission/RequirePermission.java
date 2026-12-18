@@ -10,4 +10,5 @@ import java.lang.annotation.*;
 @PreAuthorize("hasAnyAuthority('{value}')")
 public @interface RequirePermission {
     String value();
+    String resource() default "";
 }

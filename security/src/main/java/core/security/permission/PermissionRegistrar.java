@@ -4,5 +4,5 @@ import java.util.List;
 
 @FunctionalInterface
 public interface PermissionRegistrar {
-    void register(List<String> permissionCodes);
+    void register(List<PermissionEntry> permissions);
 }

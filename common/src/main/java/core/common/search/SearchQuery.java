@@ -51,7 +51,7 @@ public record SearchQuery(Integer page, Integer limit, List<Filter> filter,
     public static final int DEFAULT_LIMIT = 30;
 
     /** Số phần tử mỗi trang tối đa client được yêu cầu. */
-    public static final int MAX_LIMIT = 100;
+    public static final int MAX_LIMIT = 1000;
 
     /** Số điều kiện lọc tối đa trong một request. */
     public static final int MAX_FILTERS = 20;

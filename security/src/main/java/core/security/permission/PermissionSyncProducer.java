@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.kafka.core.KafkaTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -31,12 +32,17 @@ public class PermissionSyncProducer {
             @Value("${app.permission.sync-topic:identity.permission.sync}") String topic,
             @Value("${spring.application.name:unknown}") String serviceName
     ) {
-        return codes -> {
-            String payload = mapper.writeValueAsString(codes);
+        return permissions -> {
+            // Nếu annotation không chỉ định resource thì fallback về tên service;
+            List<PermissionEntry> payloadItems = permissions.stream()
+                    .map(p -> p.resource() != null ? p : new PermissionEntry(p.code(), serviceName))
+                    .toList();
+
+            String payload = mapper.writeValueAsString(payloadItems);
             try {
                 kafka.send(topic, serviceName, payload).get(SEND_TIMEOUT_SECONDS, TimeUnit.SECONDS);
                 log.info("Published {} permissions of service '{}' to topic '{}'",
-                        codes.size(), serviceName, topic);
+                        payloadItems.size(), serviceName, topic);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException("Interrupted while publishing permissions to " + topic, e);
