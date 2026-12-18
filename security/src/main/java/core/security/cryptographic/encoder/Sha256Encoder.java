@@ -10,7 +10,7 @@ import java.util.HexFormat;
 public final class Sha256Encoder implements Encoder {
     private static final String ALGORITHM = "HmacSHA256";
     @Override
-    public String hash(String raw) {
+    public String encode(String raw) {
         Guard.notNullInvariant(raw, "raw");
         try {
             MessageDigest md = MessageDigest.getInstance(ALGORITHM);
@@ -24,7 +24,7 @@ public final class Sha256Encoder implements Encoder {
     public boolean matches(String raw, String hashed) {
         if (raw == null || hashed == null) return false;
         return MessageDigest.isEqual(
-                hash(raw).getBytes(StandardCharsets.UTF_8),
+                encode(raw).getBytes(StandardCharsets.UTF_8),
                 hashed.toLowerCase().getBytes(StandardCharsets.UTF_8));
     }
 }

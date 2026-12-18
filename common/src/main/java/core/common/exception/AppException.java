@@ -7,12 +7,12 @@ import java.util.stream.Collectors;
 
 /**
  * Exception nghiệp vụ duy nhất cho mọi tầng; độc lập với HTTP bằng {@link ErrorKind}.
- * Message không viết tại nơi ném: chỉ truyền {@link ErrorDetail} (key + args); bản dịch do
- * {@code BaseExceptionHandler} (module web) chọn theo {@code Accept-Language}.
+ * Các factory theo loại lỗi nhận chuỗi bổ sung cho thông báo mặc định hoặc {@link ErrorDetail}
+ * chứa mã lỗi và tham số. Tầng web chọn bản dịch theo {@code Accept-Language}.
  *
  * <pre>{@code
  * throw AppException.notFound();
- * throw AppException.conflict();
+ * throw AppException.conflict(groupName);
  * throw AppException.badRequest(PermissionError.permissionDescriptionInvalid(255));
  * throw AppException.badRequest(errors);
  *
@@ -63,6 +63,10 @@ public final class AppException extends RuntimeException {
         return badRequest(CommonError.commonBadRequest());
     }
 
+    public static AppException badRequest(String detail) {
+        return hasText(detail) ? badRequest(CommonError.commonBadRequestDetail(detail)) : badRequest();
+    }
+
     public static AppException badRequest(Throwable cause) {
         return badRequest(CommonError.commonBadRequest(), cause);
     }
@@ -87,6 +91,10 @@ public final class AppException extends RuntimeException {
         return unauthorized(CommonError.commonUnauthorized());
     }
 
+    public static AppException unauthorized(String detail) {
+        return hasText(detail) ? unauthorized(CommonError.commonUnauthorizedDetail(detail)) : unauthorized();
+    }
+
     public static AppException unauthorized(Throwable cause) {
         return unauthorized(CommonError.commonUnauthorized(), cause);
     }
@@ -101,6 +109,10 @@ public final class AppException extends RuntimeException {
 
     public static AppException forbidden() {
         return forbidden(CommonError.commonForbidden());
+    }
+
+    public static AppException forbidden(String detail) {
+        return hasText(detail) ? forbidden(CommonError.commonForbiddenDetail(detail)) : forbidden();
     }
 
     public static AppException forbidden(Throwable cause) {
@@ -119,6 +131,13 @@ public final class AppException extends RuntimeException {
         return notFound(CommonError.commonNotFound());
     }
 
+    public static AppException notFound(Object resource) {
+        if (resource == null || (resource instanceof CharSequence s && s.toString().isBlank())) {
+            return notFound();
+        }
+        return notFound(CommonError.commonNotFoundDetail(resource));
+    }
+
     public static AppException notFound(Throwable cause) {
         return notFound(CommonError.commonNotFound(), cause);
     }
@@ -133,6 +152,10 @@ public final class AppException extends RuntimeException {
 
     public static AppException conflict() {
         return conflict(CommonError.commonConflict());
+    }
+
+    public static AppException conflict(String resource) {
+        return hasText(resource) ? conflict(CommonError.commonConflictDetail(resource)) : conflict();
     }
 
     public static AppException conflict(Throwable cause) {
@@ -151,6 +174,10 @@ public final class AppException extends RuntimeException {
         return tooManyRequests(CommonError.commonTooManyRequests());
     }
 
+    public static AppException tooManyRequests(String detail) {
+        return hasText(detail) ? tooManyRequests(CommonError.commonTooManyRequestsDetail(detail)) : tooManyRequests();
+    }
+
     public static AppException tooManyRequests(Throwable cause) {
         return tooManyRequests(CommonError.commonTooManyRequests(), cause);
     }
@@ -167,6 +194,10 @@ public final class AppException extends RuntimeException {
         return internal(CommonError.commonInternalError());
     }
 
+    public static AppException internal(String detail) {
+        return hasText(detail) ? internal(CommonError.commonInternalErrorDetail(detail)) : internal();
+    }
+
     public static AppException internal(Throwable cause) {
         return internal(CommonError.commonInternalError(), cause);
     }
@@ -181,6 +212,10 @@ public final class AppException extends RuntimeException {
 
     public static AppException unavailable() {
         return unavailable(CommonError.commonServiceUnavailable());
+    }
+
+    public static AppException unavailable(String detail) {
+        return hasText(detail) ? unavailable(CommonError.commonServiceUnavailableDetail(detail)) : unavailable();
     }
 
     public static AppException unavailable(Throwable cause) {
@@ -203,6 +238,10 @@ public final class AppException extends RuntimeException {
     /** {@return danh sách lỗi chưa dịch, luôn có ít nhất 1 phần tử} */
     public List<ErrorDetail> details() {
         return details;
+    }
+
+    private static boolean hasText(String text) {
+        return text != null && !text.isBlank();
     }
 
     private static String describe(List<ErrorDetail> details) {

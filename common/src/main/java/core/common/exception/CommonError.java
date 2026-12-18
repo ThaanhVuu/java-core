@@ -1,7 +1,7 @@
 package core.common.exception;
 
 /**
- * Mã lỗi sinh tự động từ {@code common-messages.properties}, {@code common-messages_vi.properties} bằng gen_error_keys.py.
+ * Mã lỗi sinh tự động từ {@code common-messages.properties}, {@code common-messages_vi.properties} bằng GenErrorKeys.java.
  * Không sửa tay: sửa file .properties rồi chạy lại script.
  */
 public final class CommonError {
@@ -13,9 +13,19 @@ public final class CommonError {
         return new ErrorDetail("common.internal_error");
     }
 
+    /** Internal server error: %s */
+    public static ErrorDetail commonInternalErrorDetail(Object arg1) {
+        return new ErrorDetail("common.internal_error_detail", arg1);
+    }
+
     /** Invalid input */
     public static ErrorDetail commonBadRequest() {
         return new ErrorDetail("common.bad_request");
+    }
+
+    /** Invalid input: %s */
+    public static ErrorDetail commonBadRequestDetail(Object arg1) {
+        return new ErrorDetail("common.bad_request_detail", arg1);
     }
 
     /** Authentication required */
@@ -23,9 +33,19 @@ public final class CommonError {
         return new ErrorDetail("common.unauthorized");
     }
 
+    /** Authentication required: %s */
+    public static ErrorDetail commonUnauthorizedDetail(Object arg1) {
+        return new ErrorDetail("common.unauthorized_detail", arg1);
+    }
+
     /** Access denied */
     public static ErrorDetail commonForbidden() {
         return new ErrorDetail("common.forbidden");
+    }
+
+    /** Access denied: %s */
+    public static ErrorDetail commonForbiddenDetail(Object arg1) {
+        return new ErrorDetail("common.forbidden_detail", arg1);
     }
 
     /** Resource not found */
@@ -33,9 +53,19 @@ public final class CommonError {
         return new ErrorDetail("common.not_found");
     }
 
+    /** Resource not found: %s */
+    public static ErrorDetail commonNotFoundDetail(Object arg1) {
+        return new ErrorDetail("common.not_found_detail", arg1);
+    }
+
     /** Resource already exists */
     public static ErrorDetail commonConflict() {
         return new ErrorDetail("common.conflict");
+    }
+
+    /** Resource already exists: %s */
+    public static ErrorDetail commonConflictDetail(Object arg1) {
+        return new ErrorDetail("common.conflict_detail", arg1);
     }
 
     /** Validation failed */
@@ -58,9 +88,19 @@ public final class CommonError {
         return new ErrorDetail("common.too_many_requests");
     }
 
+    /** Too many requests: %s */
+    public static ErrorDetail commonTooManyRequestsDetail(Object arg1) {
+        return new ErrorDetail("common.too_many_requests_detail", arg1);
+    }
+
     /** Service temporarily unavailable */
     public static ErrorDetail commonServiceUnavailable() {
         return new ErrorDetail("common.service_unavailable");
+    }
+
+    /** Service temporarily unavailable: %s */
+    public static ErrorDetail commonServiceUnavailableDetail(Object arg1) {
+        return new ErrorDetail("common.service_unavailable_detail", arg1);
     }
 
     /** Upstream service timed out */
@@ -126,5 +166,10 @@ public final class CommonError {
     /** Expiry time must not be before start time */
     public static ErrorDetail commonPeriodInvalid() {
         return new ErrorDetail("common.period_invalid");
+    }
+
+    /** Effective period must be within the allowed period. */
+    public static ErrorDetail commonPeriodNotSubset() {
+        return new ErrorDetail("common.period_not_subset");
     }
 }

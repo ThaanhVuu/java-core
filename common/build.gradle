@@ -32,7 +32,7 @@ def genErrorKeys = tasks.register('genErrorKeys', Exec) {
     def res = file('src/main/resources/messages')
     inputs.files(fileTree(res) { include 'common-messages*.properties' })
     outputs.file('src/main/java/core/common/exception/CommonError.java')
-    commandLine 'python3', rootProject.file('gen_error_keys.py'),
+    commandLine 'java', rootProject.file('GenErrorKeys.java'),
             "$res/common-messages.properties", outputs.files.singleFile,
             '--package', 'core.common.exception'
 }

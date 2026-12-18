@@ -19,7 +19,7 @@ public final class HmacEncoder implements Encoder {
     }
 
     @Override
-    public String hash(String raw) {
+    public String encode(String raw) {
         Guard.notNullInvariant(raw, "raw");
         try {
             Mac mac = Mac.getInstance(ALGORITHM);   // Mac không thread-safe, tạo mới mỗi lần
@@ -34,7 +34,7 @@ public final class HmacEncoder implements Encoder {
     public boolean matches(String raw, String hashed) {
         if (raw == null || hashed == null) return false;
         return MessageDigest.isEqual(
-                hash(raw).getBytes(StandardCharsets.UTF_8),
+                encode(raw).getBytes(StandardCharsets.UTF_8),
                 hashed.toLowerCase().getBytes(StandardCharsets.UTF_8));
     }
 }

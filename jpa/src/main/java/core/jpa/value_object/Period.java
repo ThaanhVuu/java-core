@@ -55,4 +55,26 @@ public record Period(
         boolean notExpired = expiresAt == null || now.isBefore(expiresAt);
         return started && notExpired;
     }
+
+    /**
+     * Kiểm tra khoảng hiệu lực này có bao phủ toàn bộ khoảng hiệu lực khác hay không.
+     *
+     * @param other khoảng hiệu lực cần kiểm tra
+     * @return {@code true} nếu khoảng hiệu lực {@code other} nằm hoàn toàn
+     *         trong khoảng hiệu lực này
+     * @throws AppException 500 nếu {@code other} là {@code null}
+     */
+    public boolean contains(Period other) {
+        Guard.notNullInvariant(other, "other");
+
+        boolean validStart = startsAt == null
+                || (other.startsAt() != null
+                && !other.startsAt().isBefore(startsAt));
+
+        boolean validEnd = expiresAt == null
+                || (other.expiresAt() != null
+                && !other.expiresAt().isAfter(expiresAt));
+
+        return validStart && validEnd;
+    }
 }

@@ -7,7 +7,7 @@ public final class BcryptEncoder implements Encoder {
     private final BCryptPasswordEncoder delegate = new BCryptPasswordEncoder();
 
     @Override
-    public String hash(String raw) {
+    public String encode(String raw) {
         Guard.notNullInvariant(raw, "raw");
         return delegate.encode(raw);
     }
