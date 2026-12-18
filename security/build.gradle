@@ -28,13 +28,6 @@ dependencies {
     api project(':common')
 }
 
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-        }
-    }
-}
 
 java {
     withSourcesJar()
