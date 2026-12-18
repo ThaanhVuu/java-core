@@ -1,13 +1,50 @@
+//subprojects {
+//    plugins.withId('java') {
+//        java {
+//            toolchain {
+//                languageVersion = JavaLanguageVersion.of(21)
+//            }
+//        }
+//        tasks.withType(JavaCompile).configureEach {
+//            options.encoding = 'UTF-8'
+//            options.compilerArgs << '-parameters'
+//        }
+//    }
+//}
+
+
 subprojects {
     plugins.withId('java') {
+        apply plugin: 'maven-publish'
+
         java {
             toolchain {
                 languageVersion = JavaLanguageVersion.of(21)
             }
+            withSourcesJar()
         }
         tasks.withType(JavaCompile).configureEach {
             options.encoding = 'UTF-8'
             options.compilerArgs << '-parameters'
+        }
+
+        publishing {
+            publications {
+                mavenJava(MavenPublication) {
+                    from components.java
+                    artifactId = "core-${project.name}"
+                }
+            }
+            repositories {
+                maven {
+                    name = 'GitHubPackages'
+                    url = uri('https://maven.pkg.github.com/ThaanhVuu/java-core')
+                    credentials {
+                        username = findProperty('gpr.user')
+                        password = findProperty('gpr.key')
+                    }
+                }
+            }
         }
     }
 }

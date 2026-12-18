@@ -7,16 +7,6 @@ repositories {
     mavenCentral()
 }
 
-// Cố ý không có dependency nào: common là Java thuần.
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-        }
-    }
-}
-
 java {
     withSourcesJar()
     withJavadocJar()
