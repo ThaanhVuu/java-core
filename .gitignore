@@ -12,3 +12,4 @@ geolite/*.mmdb
 # Bí mật cục bộ cho docker compose
 .env
 **/.dart_tool
+**/mise.toml
