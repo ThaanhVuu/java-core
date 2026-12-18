@@ -44,13 +44,12 @@ public record Period(
     /**
      * Kiểm tra khoảng thời gian có đang còn hiệu lực tại thời điểm hiện tại của {@code clock} hay không.
      *
-     * @param clock nguồn thời gian hiện tại
+     * @param now nguồn thời gian hiện tại
      * @return {@code true} nếu đã tới {@code startsAt} (hoặc {@code startsAt == null}) và chưa tới {@code expiresAt} (hoặc {@code expiresAt == null})
      * @throws AppException 500 nếu {@code clock} là {@code null}
      */
-    public boolean isActive(Clock clock) {
-        Guard.notNullInvariant(clock, "clock");
-        Instant now = Instant.now(clock);
+    public boolean isActive(Instant now) {
+        Guard.notNullInvariant(now, "now");
         boolean started = startsAt == null || !now.isBefore(startsAt);
         boolean notExpired = expiresAt == null || now.isBefore(expiresAt);
         return started && notExpired;
