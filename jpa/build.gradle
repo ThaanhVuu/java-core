@@ -13,6 +13,7 @@ dependencies {
     annotationProcessor bom
     compileOnly 'org.springframework.data:spring-data-jpa'
     compileOnly 'jakarta.persistence:jakarta.persistence-api'   // @Embedded, @Embeddable, @Entity...
+    compileOnly 'org.hibernate.orm:hibernate-core'
     compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
     compileOnly 'org.springframework:spring-tx'
     api project(':common')

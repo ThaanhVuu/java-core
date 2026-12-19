@@ -1,3 +1,5 @@
-core.security.SecurityAutoConfiguration
 core.security.permission.PermissionCatalogAutoConfiguration
 core.security.permission.PermissionSyncProducer
+core.security.config.CryptographicAutoConfiguration
+core.security.config.SecurityAuditAutoConfiguration
+core.security.config.SecurityExceptionAutoConfiguration
