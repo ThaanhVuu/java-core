@@ -10,10 +10,10 @@ public record Actor(
         String username,
         Set<UUID> permissionGroupIds
 ) implements Serializable {
-    public static final Actor SYSTEM = new Actor(null, "SYSTEM", List.of());
-    public static final Actor ANONYMOUS = new Actor(null, "ANONYMOUS", List.of());
+    public static final Actor SYSTEM = new Actor(null, "SYSTEM", Set.of());
+    public static final Actor ANONYMOUS = new Actor(null, "ANONYMOUS", Set.of());
 
     public Actor {
-        permissionGroupIds = permissionGroupIds == null ? List.of() : List.copyOf(permissionGroupIds);
+        permissionGroupIds = permissionGroupIds == null ? Set.of() : Set.copyOf(permissionGroupIds);
     }
 }
