@@ -8,8 +8,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.Clock;
-
 @AutoConfiguration
 @EnableScheduling
 @EnableConfigurationProperties(InboxProperties.class)
@@ -23,13 +21,13 @@ public class InboxAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    InboxGuard inboxGuard(InboxStore store, Clock clock) {
-        return new InboxGuard(store, clock);
+    InboxGuard inboxGuard(InboxStore store) {
+        return new InboxGuard(store);
     }
 
     @Bean
     @ConditionalOnMissingBean
-    InboxCleaner inboxCleaner(InboxStore store, TransactionTemplate tx, Clock clock, InboxProperties props) {
-        return new InboxCleaner(store, tx, clock, props);
+    InboxCleaner inboxCleaner(InboxStore store, TransactionTemplate tx, InboxProperties props) {
+        return new InboxCleaner(store, tx, props);
     }
 }

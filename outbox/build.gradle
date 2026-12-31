@@ -31,6 +31,10 @@ dependencies {
     testImplementation 'com.rabbitmq:stream-client'
     testImplementation 'tools.jackson.core:jackson-databind'
     testImplementation 'org.slf4j:slf4j-api'
+    testImplementation 'org.springframework.boot:spring-boot-autoconfigure'
+    testImplementation 'org.springframework.boot:spring-boot-test'
+    testImplementation 'org.springframework.boot:spring-boot-kafka'
+    testImplementation 'org.assertj:assertj-core'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

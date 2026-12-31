@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -15,11 +14,9 @@ public class InboxGuard {
     static final int MAX_CONSUMER_LENGTH = 128;
 
     private final InboxStore store;
-    private final Clock clock;
 
-    InboxGuard(InboxStore store, Clock clock) {
+    InboxGuard(InboxStore store) {
         this.store = store;
-        this.clock = clock;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -48,6 +45,6 @@ public class InboxGuard {
         if (normalized.length() > MAX_CONSUMER_LENGTH) {
             throw new IllegalArgumentException("consumer length must be <= " + MAX_CONSUMER_LENGTH);
         }
-        return store.insertIfAbsent(eventId, normalized, Instant.now(clock)) == 1;
+        return store.insertIfAbsent(eventId, normalized, Instant.now()) == 1;
     }
 }

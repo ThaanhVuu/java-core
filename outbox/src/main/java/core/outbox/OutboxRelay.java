@@ -8,7 +8,6 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -25,7 +24,6 @@ public class OutboxRelay implements DisposableBean {
     private final OutboxStore store;
     private final OutboxTransport transport;
     private final TransactionTemplate tx;
-    private final Clock clock;
     private final OutboxProperties props;
 
     private final ExecutorService fastPathExecutor = Executors.newSingleThreadExecutor(r -> {
@@ -39,13 +37,11 @@ public class OutboxRelay implements DisposableBean {
             OutboxStore store,
             OutboxTransport transport,
             TransactionTemplate tx,
-            Clock clock,
             OutboxProperties props
     ) {
         this.store = store;
         this.transport = transport;
         this.tx = tx;
-        this.clock = clock;
         this.props = props;
     }
 
@@ -84,7 +80,7 @@ public class OutboxRelay implements DisposableBean {
                 .map(e -> transport.send(e.getId(), e.getTopic(), e.getMessageKey(), e.getPayload()))
                 .toList();
 
-        Instant now = Instant.now(clock);
+        Instant now = Instant.now();
         int maxAttempts = props.getMaxAttempts();
         long timeoutSeconds = props.getSendTimeoutSeconds();
         for (int i = 0; i < batch.size(); i++) {

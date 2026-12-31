@@ -8,9 +8,8 @@ import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -23,14 +22,13 @@ import static org.mockito.Mockito.*;
 class OutboxTest {
 
     private static final Instant NOW = Instant.parse("2026-12-16T10:00:00Z");
-    private static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
 
     record SampleEvent(UUID eventId, Instant occurredAt, String topic, String key) implements IntegrationEvent {}
 
     @Test
     void writerPreservesIntegrationEventId() {
         OutboxStore store = mock(OutboxStore.class);
-        OutboxWriter writer = new OutboxWriter(store, JsonMapper.builder().build(), CLOCK);
+        OutboxWriter writer = new OutboxWriter(store, JsonMapper.builder().build());
         UUID eventId = UUID.randomUUID();
 
         writer.on(new SampleEvent(eventId, NOW, "saas.ecommerce", "k1"));
@@ -73,7 +71,7 @@ class OutboxTest {
         props.setBatchSize(2);
         props.setMaxBatchesPerRun(5);
 
-        OutboxRelay relay = new OutboxRelay(store, transport, tx, CLOCK, props);
+        OutboxRelay relay = new OutboxRelay(store, transport, tx, props);
         try {
             relay.publishPending();
         } finally {
@@ -81,9 +79,9 @@ class OutboxTest {
         }
 
         verify(transport, times(3)).send(any(), eq("saas.ecommerce"), any(), eq("{}"));
-        verify(store).markPublished(id1, NOW);
-        verify(store).markPublished(id2, NOW);
-        verify(store).markPublished(id3, NOW);
+        verify(store).markPublished(eq(id1), any(Instant.class));
+        verify(store).markPublished(eq(id2), any(Instant.class));
+        verify(store).markPublished(eq(id3), any(Instant.class));
     }
 
     @Test
@@ -100,8 +98,11 @@ class OutboxTest {
         props.setCleanupBatchSize(50);
         props.setRetentionDays(7);
 
-        new OutboxCleaner(store, tx, CLOCK, props).cleanUp();
+        new OutboxCleaner(store, tx, props).cleanUp();
 
-        verify(store, times(2)).deletePublishedBeforeBatch(NOW.minusSeconds(7L * 86400), 50);
+        ArgumentCaptor<Instant> cutoff = ArgumentCaptor.forClass(Instant.class);
+        verify(store, times(2)).deletePublishedBeforeBatch(cutoff.capture(), eq(50));
+        Instant expected = Instant.now().minusSeconds(7L * 86400);
+        assertTrue(Duration.between(cutoff.getValue(), expected).abs().toMinutes() < 1);
     }
 }

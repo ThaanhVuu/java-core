@@ -14,9 +14,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.time.Clock;
-
-@AutoConfiguration
+// Chạy sau Kafka để điều kiện có bean KafkaTemplate được xét đúng; nếu không relay không được tạo.
+@AutoConfiguration(afterName = "org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration")
 @EnableScheduling
 @EnableConfigurationProperties(OutboxProperties.class)
 public class OutboxAutoConfiguration {
@@ -29,8 +28,8 @@ public class OutboxAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    OutboxWriter outboxWriter(OutboxStore store, JsonMapper mapper, Clock clock) {
-        return new OutboxWriter(store, mapper, clock);
+    OutboxWriter outboxWriter(OutboxStore store, JsonMapper mapper) {
+        return new OutboxWriter(store, mapper);
     }
 
     @Bean
@@ -40,10 +39,9 @@ public class OutboxAutoConfiguration {
             OutboxStore store,
             OutboxTransport transport,
             TransactionTemplate tx,
-            Clock clock,
             OutboxProperties props
     ) {
-        return new OutboxRelay(store, transport, tx, clock, props);
+        return new OutboxRelay(store, transport, tx, props);
     }
 
     @Bean
@@ -51,10 +49,9 @@ public class OutboxAutoConfiguration {
     OutboxCleaner outboxCleaner(
             OutboxStore store,
             TransactionTemplate tx,
-            Clock clock,
             OutboxProperties props
     ) {
-        return new OutboxCleaner(store, tx, clock, props);
+        return new OutboxCleaner(store, tx, props);
     }
 
     @Configuration(proxyBeanMethods = false)

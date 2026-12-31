@@ -6,7 +6,6 @@ import core.common.exception.CommonError;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
-import java.time.Clock;
 import java.time.Instant;
 
 /**
@@ -25,28 +24,26 @@ public record Period(
     }
 
     /**
-     * Tạo {@link Period} theo {@link Clock}.
-     * Nếu {@code startsAt} là {@code null} thì lấy thời điểm hiện tại từ {@code clock};
+     * Tạo {@link Period}.
+     * Nếu {@code startsAt} là {@code null} thì lấy thời điểm hiện tại;
      * nếu {@code expiresAt} là {@code null} thì hiệu lực là vĩnh viễn.
      *
      * @param startsAt  thời điểm kích hoạt, hoặc {@code null} để lấy thời điểm hiện tại
      * @param expiresAt thời điểm hết hạn, hoặc {@code null} nếu vĩnh viễn
-     * @param clock     nguồn thời gian hiện tại
      * @return đối tượng {@link Period} hợp lệ
-     * @throws AppException 500 nếu {@code clock} là {@code null}; 400 nếu {@code startsAt} sau {@code expiresAt}
+     * @throws AppException 400 nếu {@code startsAt} sau {@code expiresAt}
      */
-    public static Period of(Instant startsAt, Instant expiresAt, Clock clock) {
-        Guard.notNullInvariant(clock, "clock");
-        Instant effectiveStart = startsAt != null ? startsAt : Instant.now(clock);
+    public static Period of(Instant startsAt, Instant expiresAt) {
+        Instant effectiveStart = startsAt != null ? startsAt : Instant.now();
         return new Period(effectiveStart, expiresAt);
     }
 
     /**
-     * Kiểm tra khoảng thời gian có đang còn hiệu lực tại thời điểm hiện tại của {@code clock} hay không.
+     * Kiểm tra khoảng thời gian có đang còn hiệu lực tại thời điểm {@code now} hay không.
      *
-     * @param now nguồn thời gian hiện tại
+     * @param now thời điểm cần kiểm tra
      * @return {@code true} nếu đã tới {@code startsAt} (hoặc {@code startsAt == null}) và chưa tới {@code expiresAt} (hoặc {@code expiresAt == null})
-     * @throws AppException 500 nếu {@code clock} là {@code null}
+     * @throws AppException 500 nếu {@code now} là {@code null}
      */
     public boolean isActive(Instant now) {
         Guard.notNullInvariant(now, "now");

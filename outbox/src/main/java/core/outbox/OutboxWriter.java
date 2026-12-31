@@ -6,18 +6,15 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.time.Clock;
 import java.time.Instant;
 
 public class OutboxWriter {
     private final OutboxStore store;
     private final JsonMapper mapper;
-    private final Clock clock;
 
-    OutboxWriter(OutboxStore store, JsonMapper mapper, Clock clock) {
+    OutboxWriter(OutboxStore store, JsonMapper mapper) {
         this.store = store;
         this.mapper = mapper;
-        this.clock = clock;
     }
 
     @EventListener
@@ -28,7 +25,7 @@ public class OutboxWriter {
                 event.topic(),
                 event.key(),
                 mapper.writeValueAsString(event),
-                Instant.now(clock)
+                Instant.now()
         ));
     }
 }

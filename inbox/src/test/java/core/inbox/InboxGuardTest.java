@@ -1,13 +1,13 @@
 package core.inbox;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -17,16 +17,13 @@ import static org.mockito.Mockito.*;
 
 class InboxGuardTest {
 
-    private static final Instant NOW = Instant.parse("2026-12-15T10:00:00Z");
-    private static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
-
     @Test
     void processOnceRunsActionOnlyOnFirstClaim() {
         InboxStore store = mock(InboxStore.class);
         UUID eventId = UUID.randomUUID();
-        when(store.insertIfAbsent(eventId, "order-consumer", NOW)).thenReturn(1, 0);
+        when(store.insertIfAbsent(eq(eventId), eq("order-consumer"), any(Instant.class))).thenReturn(1, 0);
 
-        InboxGuard guard = new InboxGuard(store, CLOCK);
+        InboxGuard guard = new InboxGuard(store);
         AtomicInteger runs = new AtomicInteger();
 
         assertTrue(guard.processOnce(eventId, "  order-consumer  ", runs::incrementAndGet));
@@ -36,7 +33,7 @@ class InboxGuardTest {
 
     @Test
     void tryClaimRejectsBlankOrOverlongConsumer() {
-        InboxGuard guard = new InboxGuard(mock(InboxStore.class), CLOCK);
+        InboxGuard guard = new InboxGuard(mock(InboxStore.class));
         UUID eventId = UUID.randomUUID();
 
         assertThrows(IllegalArgumentException.class, () -> guard.tryClaim(eventId, "   "));
@@ -64,8 +61,11 @@ class InboxGuardTest {
         props.setCleanupBatchSize(100);
         props.setRetentionDays(7);
 
-        new InboxCleaner(store, tx, CLOCK, props).cleanUp();
+        new InboxCleaner(store, tx, props).cleanUp();
 
-        verify(store, times(3)).deleteProcessedBeforeBatch(NOW.minusSeconds(7L * 86400), 100);
+        ArgumentCaptor<Instant> cutoff = ArgumentCaptor.forClass(Instant.class);
+        verify(store, times(3)).deleteProcessedBeforeBatch(cutoff.capture(), eq(100));
+        Instant expected = Instant.now().minusSeconds(7L * 86400);
+        assertTrue(Duration.between(cutoff.getValue(), expected).abs().toMinutes() < 1);
     }
 }
